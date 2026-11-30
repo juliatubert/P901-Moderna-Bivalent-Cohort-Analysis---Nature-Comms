@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_macro_stddiff",
+  "source_file": "macros_bivalent.sas",
+  "source_blob_sha": "a7250720bfe0e3e633bcd6d3c978982fb93d7853",
+  "source_commit": "973e9addeb43e6eb975fc995fb739c139531a352",
+  "notes": "The stddiff macro (standardized difference) run on a 60-row mock cohort via three single-variable calls: a continuous variable, a rank-based variable (/r) and a binary categorical variable, with wtvar=wt."
+}

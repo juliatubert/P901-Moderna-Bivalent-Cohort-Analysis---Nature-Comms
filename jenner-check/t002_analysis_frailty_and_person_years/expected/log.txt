@@ -1,0 +1,154 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /* environment: the original reads in.covariates_cohort_VE_CR from a restricted libname; a small mock cohort with the same variable names is built here instead */
+4          %let infile = covariates_cohort_VE_CR;
+5          %let update_date=%sysfunc(today(), date9.);
+6          %put &update_date;
+7
+8          *** Follow up;
+9          %let fu_end='31Jan2023'd;
+10
+11         *** Study arms;
+12         %let exp=Bivalent;
+13         %let unexp=Unvac;
+14
+15
+16
+17         data covariates_cohort_VE_CR;
+18           length ARM $8 sex $6 cohort $8 race_eth $20 age_grp $9 VA_grp $5 BMI_grp $6 charlson_wt $2;
+19           format index_date dod memb_stop post_vacdt covid_infec_all_date covid_infec_edu_date covid_hosp_adate date9.;
+20           do i = 1 to 60;
+21             mrn = 1000 + i;
+22             ARM = ifc(mod(i,2)=0, "&exp", "&unexp");
+23             cohort = 'VE';
+24             sex = ifc(mod(i,3)=0, 'Male', 'Female');
+25             age = 20 + mod(i*7, 70);
+26             age_grp = ifc(age<45,'18-44 yo',ifc(age<65,'45-64 yo','65+ yo'));
+27             race_eth = scan('Hispanic|Non-Hispanic White|Non-Hispanic Black|Non-Hispanic Asian|Other/Unknown', 1+mod(i,5), '|');
+28             VA_grp = scan('0|1-4|5-10|11+', 1+mod(i,4), '|');
+29             BMI = 18 + mod(i*3, 22);
+30             BMI_grp = ifc(BMI<25,'<25',ifc(BMI<30,'25-29','>=30'));
+31             charlson_wt = scan('0|1|2|3+', 1+mod(i,4), '|');
+32             Frailty_index = 0.02 + mod(i*13, 31)/100;
+33             index_date = '01Sep2022'd + mod(i,30);
+34             dod = .;  if mod(i,17)=0 then dod = '15Dec2022'd + mod(i,20);
+35             memb_stop = '31Dec2023'd;
+36             post_vacdt = '31Dec2023'd;
+37             covid_infec_all = (mod(i,7)=0);
+38             covid_infec_all_date = ifn(covid_infec_all, '20Oct2022'd + mod(i,60), '31Dec2023'd);
+39             covid_infec_edu = (mod(i,9)=0);
+40             covid_infec_edu_date = ifn(covid_infec_edu, '25Oct2022'd + mod(i,60), '31Dec2023'd);
+41             covid_hosp = (mod(i,11)=0);
+42             covid_hosp_adate = ifn(covid_hosp, '01Nov2022'd + mod(i,50), '31Dec2023'd);
+43             covid_hosp_death = (mod(i,29)=0);
+44             output;
+45           end;
+46           drop i;
+47         run;
+01JAN2020
+NOTE: DATA WORK.COVARIATES_COHORT_VE_CR
+
+
+NOTE: The data set WORK.COVARIATES_COHORT_VE_CR has 60 observations and 23 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+48
+49         * Prepare data;
+50             proc univariate data=&infile plot;
+51             var Frailty_index;
+52             ods output Quantiles=Qs;
+53             run;
+NOTE: PROC UNIVARIATE
+NOTE: ODS plot written: ./ods_output/univariate_plots_frailty_index.svg
+54             proc sql;
+55             select estimate into: Q1 from Qs where quantile='25% Q1';
+56             select estimate into: Q2 from Qs where quantile='50% Median';
+57             select estimate into: Q3 from Qs where quantile='75% Q3';
+58             quit;
+NOTE: PROC SQL 
+
+NOTE: PROC SQL statement used.
+NOTE: PROC SQL 
+
+NOTE: PROC SQL statement used.
+NOTE: PROC SQL 
+
+NOTE: PROC SQL statement used.
+59             data data_baseline; set &infile;
+60             * Create frailty category based on top qualtile;
+61                 if Frailty_index >=&Q3 then Frailty=4;
+62                 else if Frailty_index >=&Q2 then Frailty=3;
+63                 else if Frailty_index >=&Q1 then Frailty=2;
+64                 else Frailty=1;
+65             * Adjust variable format and create new variables for stddiff macro;
+66                 ARM_n=(ARM="&exp");
+67                 sex_n=(sex='Male');
+68             run;
+NOTE: DATA WORK.DATA_BASELINE
+
+
+NOTE: There were 60 observations read from the data set WORK.COVARIATES_COHORT_VE_CR.
+NOTE: The data set WORK.DATA_BASELINE has 60 observations and 26 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+69
+70         ** Prepare data;
+71             *The person-years will be the time from 14 days after the index date to the date of the event of interest,
+72               death, disenrollment (allowing for a 31-day gap), end of follow-up of analysis, or
+73               receipt of a dose of any COVID-19 vaccine, whichever comes first.;
+74
+75         * Prepare data for analysis;
+76             data data_analysis; set data_baseline;
+77             * Calculate person year for Cox models;
+78         		py_infec_all=(min(covid_infec_all_date, dod, memb_stop-1, &FU_end, post_vacdt)-(index_date+14)+1)/365.25;
+79         		py_infec_edu=(min(covid_infec_edu_date, dod, memb_stop-1, &FU_end, post_vacdt)-(index_date+14)+1)/365.25;
+80                 py_hosp=(min(covid_hosp_adate, dod, memb_stop-1, &FU_end, post_vacdt)-(index_date+14)+1)/365.25;
+81                 py_dead=(min(dod, memb_stop-1, &FU_end, post_vacdt)-(index_date+14)+1)/365.25;
+82             * Calculate person months for KM-plots;
+83         		py_infec_all_mons=py_infec_all*12;
+84         		py_infec_edu_mons=py_infec_edu*12;
+85                 py_hosp_mons=py_hosp*12;
+86                 py_dead_mons=py_dead*12;
+87             * Calculate log person year for incidence rate calculation in macro;
+88         		lpy_infec_all=log(py_infec_all);
+89         		lpy_infec_edu=log(py_infec_edu);
+90                 lpy_hosp=log(py_hosp);
+91                 lpy_dead=log(py_dead);
+92             * Specify competing risk;
+93                 covid_infec_all_comp=covid_infec_all; if (dod-(index_date+14)+1)/365.25=py_infec_all and covid_infec_all=0 then covid_infec_all_comp=2;
+94                 covid_infec_edu_comp=covid_infec_edu; if (dod-(index_date+14)+1)/365.25=py_infec_edu and covid_infec_edu=0 then covid_infec_edu_comp=2;
+95                 covid_hosp_comp=covid_hosp; if (dod-(index_date+14)+1)/365.25=py_hosp and covid_hosp=0 then covid_hosp_comp=2;
+96                 covid_hosp_death_comp=covid_hosp_death; if (dod-(index_date+14)+1)/365.25=py_dead and covid_hosp_death=0 then covid_hosp_death_comp=2;
+97         	* Collapse vars for convergence issues;
+98         		race_eth_comb4 = race_eth; if race_eth in ('Non-Hispanic Black','Other/Unknown') then race_eth_comb4='Other/Unknown';
+99         		race_eth_comb3 = race_eth; if race_eth in ('Non-Hispanic Asian','Non-Hispanic Black','Other/Unknown') then race_eth_comb3='Other/Unknown';
+100        		if race_eth='Hispanic' then hispanic='Yes'; else hispanic='No';
+101        		age_grp_comb4 = age_grp; if age_grp in ('6-17 yo','18-44 yo') then age_grp_comb4='6-44 yo';
+102        		age_grp_comb3 = age_grp; if age_grp in ('6-17 yo','18-44 yo','45-64 yo') then age_grp_comb3='<65 yo';
+103        		VA_grp_comb3 = VA_grp; if VA_grp in ('0','1-4') then VA_grp_comb3='0-4';
+104        		VA_grp_comb2 = VA_grp; if VA_grp in ('0','1-4','5-10') then VA_grp_comb2='0-10';
+105        		BMI_grp_comb5 = BMI_grp; if BMI>=30 then BMI_grp_comb5='>=30';
+106        		BMI_grp_comb4 = BMI_grp_comb5; if .<BMI<25 then BMI_grp_comb4='<25';
+107        		if frailty in (3,4) then frailty_comb2='Q3/Q4'; else frailty_comb2='Q1/Q2';
+108        		charlson_wt_comb2 = charlson_wt; if charlson_wt in ('0','1') then charlson_wt_comb2='0-1';
+109            run;
+NOTE: DATA WORK.DATA_ANALYSIS
+
+NOTE: Missing values were generated as a result of performing an operation on missing values.
+      Each place is given by: (Number of times) at (Line):(Column).
+      57 at 93:54   57 at 93:70   57 at 93:73   57 at 94:54   57 at 94:70   57 at 94:73   57 at 95:44   57 at 95:60   57 at 95:63   57 at 96:56   57 at 96:72   57 at 96:75
+
+NOTE: There were 60 observations read from the data set WORK.DATA_BASELINE.
+NOTE: The data set WORK.DATA_ANALYSIS has 60 observations and 53 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+110
+111        proc means data=data_analysis n mean min max;
+112          var py_hosp py_infec_all py_dead;
+113        run;
+NOTE: PROC MEANS
+NOTE: PROC MEANS statement used.
