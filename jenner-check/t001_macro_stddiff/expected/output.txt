@@ -1,0 +1,74 @@
+                                                   The Jenner System               06:26 Monday, November 30, 2026     1
+
+                                                  The MEANS Procedure
+
+                                                Analysis Variable : age
+
+                                 N
+                      ARM_n    Obs     N            Mean         Std Dev         Minimum         Maximum
+               -----------------------------------------------------------------------------------------
+                          0     30    30      54.0000000      10.0687293      40.0000000      68.0000000
+
+                          1     30    30      59.0000000      10.0687293      45.0000000      73.0000000
+               -----------------------------------------------------------------------------------------
+
+                                           Calculated Standardized Difference      06:26 Monday, November 30, 2026     2
+
+                                                        Var
+                                                 Obs    Name    Stddiff
+
+                                                  1     age     0.4966
+
+                                                   The Jenner System               06:26 Monday, November 30, 2026     3
+
+                                                  The MEANS Procedure
+
+                                        Analysis Variable : rank_frailty_index
+
+                                 N
+                      ARM_n    Obs     N            Mean         Std Dev         Minimum         Maximum
+               -----------------------------------------------------------------------------------------
+                          0     30    30      31.3000000      17.5831032       2.0000000      59.0000000
+
+                          1     30    30      29.7000000      17.5477673       2.0000000      59.0000000
+               -----------------------------------------------------------------------------------------
+
+                                           Calculated Standardized Difference      06:26 Monday, November 30, 2026     4
+
+                                            Obs    VarName          Stddiff
+
+                                             1     frailty_index    -0.0911
+
+                                                   The Jenner System               06:26 Monday, November 30, 2026     5
+
+                                                   The FREQ Procedure
+
+                                                Table of sex_n by ARM_n
+
+                                          sex_n     ARM_n
+
+                                          Frequency|
+                                          Percent  |
+                                          Row Pct  |
+                                          Col Pct  |       0|       1|  Total
+                                          ---------+--------+--------+
+                                                 0 |     20 |     15 |     35
+                                                   |  33.33 |  25.00 |  58.33
+                                                   |  57.14 |  42.86 |
+                                                   |  66.67 |  50.00 |
+                                          ---------+--------+--------+
+                                                 1 |     10 |     15 |     25
+                                                   |  16.67 |  25.00 |  41.67
+                                                   |  40.00 |  60.00 |
+                                                   |  33.33 |  50.00 |
+                                          ---------+--------+--------+
+                                          Total          30       30       60
+                                                      50.00    50.00   100.00
+
+                                           Calculated Standardized Difference      06:26 Monday, November 30, 2026     6
+
+                                                       Var
+                                                Obs    Name     Stddiff
+
+                                                 1     sex_n    0.3430
+

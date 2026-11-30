@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_analysis_frailty_and_person_years",
+  "source_file": "analysis_bivalent_VE_cohort.sas",
+  "source_blob_sha": "1bf1567885898112fb856483936e01c86070bd81",
+  "source_commit": "973e9addeb43e6eb975fc995fb739c139531a352",
+  "notes": "Frailty quartile categories (PROC UNIVARIATE + PROC SQL INTO) and the person-year / competing-risk data step from the VE program, on a 60-row mock cohort with the original variable names."
+}

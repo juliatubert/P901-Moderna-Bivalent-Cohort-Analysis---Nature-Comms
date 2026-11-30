@@ -1,0 +1,88 @@
+                                                   The Jenner System               06:26 Monday, November 30, 2026     1
+
+                                                The UNIVARIATE Procedure
+                                                Variable:  Frailty_index
+
+                                                        Moments
+
+                            N                          60    Sum Weights                 60
+                            Mean                    0.172    Sum Observations         10.32
+                            Std Deviation      0.08947682    Variance             0.0080061
+                            Skewness           0.01256497    Kurtosis            -1.2237892
+                            Uncorrected SS         2.2474    Corrected SS           0.47236
+                            Coeff Variation    52.0214082    Std Error Mean      0.01155141
+
+
+                                               Basic Statistical Measures
+ 
+                                     Location                    Variability
+
+                                 Mean     0.172000     Std Deviation            0.08948
+                                 Median   0.170000     Variance                 0.00801
+                                 Mode     0.030000     Range                    0.30000
+                                                       Interquartile Range      0.15500
+
+     Note: The mode displayed is the smallest of 29 modes with a count of 2.
+
+
+                                               Tests for Location: Mu0=0
+ 
+                                    Test           -Statistic-    -----p Value------
+
+                                    Student's t    t  14.88996    Pr > |t|    <.0001
+                                    Sign           M        30    Pr >= |M|   <.0001
+                                    Signed Rank    S       915    Pr >= |S|   <.0001
+
+                                                Quantiles (Definition 5)
+
+                                                Level       Quantile
+                                                ----------  --------
+                                                100% Max       0.320
+                                                99%            0.320
+                                                95%            0.310
+                                                90%            0.295
+                                                75% Q3         0.250
+                                                50% Median     0.170
+                                                25% Q1         0.095
+                                                10%            0.050
+                                                5%             0.035
+                                                1%             0.020
+                                                0% Min         0.020
+
+                                                  Extreme Observations         
+
+                                               Lowest             Highest
+                                            Value       Obs     Value       Obs
+                                         --------  --------  --------  --------
+                                             0.02        31      0.30        57
+                                             0.03        43      0.31         7
+                                             0.03        12      0.31        38
+                                             0.04        55      0.32        19
+                                             0.04        24      0.32        50
+
+                                                   The Jenner System               06:26 Monday, November 30, 2026     2
+
+Estimate
+--------
+   0.095
+                                                   The Jenner System               06:26 Monday, November 30, 2026     3
+
+Estimate
+--------
+    0.17
+                                                   The Jenner System               06:26 Monday, November 30, 2026     4
+
+Estimate
+--------
+    0.25
+                                                   The Jenner System               06:26 Monday, November 30, 2026     5
+
+                                                  The MEANS Procedure
+
+                           Variable         N            Mean         Minimum         Maximum
+                           ------------------------------------------------------------------
+                           py_hosp         60       0.3208305       0.0766598       0.3805613
+                           py_infec_all    60       0.3102441       0.0985626       0.3805613
+                           py_dead         60       0.3363450       0.2245038       0.3805613
+                           ------------------------------------------------------------------
+

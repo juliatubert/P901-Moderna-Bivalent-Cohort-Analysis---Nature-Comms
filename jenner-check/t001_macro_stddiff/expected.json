@@ -1,0 +1,27 @@
+{
+  "_captured_at": "2026-11-30T06:26:19.089163Z",
+  "_captured_run_id": "r_74f498d9adc7465084d064a9f783b244",
+  "status": "ok",
+  "exit_code": 1,
+  "log_contains": [
+    "NOTE: The data set WORK.COHORT has 60 observations and 6 variables.",
+    "NOTE: The data set WORK.BASE_DATA has 60 observations and 6 variables.",
+    "NOTE: The data set WORK.TEMP_1 has 60 observations and 3 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": [
+      "Apparent symbolic reference N_CONVAR not resolved.",
+      "The file WORK.CATFREQ (memtype=DATA) was not found, but appears on a DELETE statement.",
+      "The file WORK.TEMP_7 (memtype=DATA) was not found, but appears on a DELETE statement.",
+      "Apparent symbolic reference N_CONVAR not resolved.",
+      "The file WORK.CATFREQ (memtype=DATA) was not found, but appears on a DELETE statement.",
+      "The file WORK.TEMP_7 (memtype=DATA) was not found, but appears on a DELETE statement.",
+      "The file WORK.TEMP_7 (memtype=DATA) was not found, but appears on a DELETE statement."
+    ]
+  }
+}
